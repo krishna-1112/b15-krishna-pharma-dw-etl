@@ -1,0 +1,152 @@
+# pharma_hcp_scd2_etl
+
+Batch 15 case study: **HCP Territory Realignment and Rx Revenue Attribution**.
+
+The pipeline loads healthcare providers (HCPs), products and prescription sales into a MySQL star
+schema. When a provider moves to another territory, the old version is kept (SCD Type 2), so a
+sale always counts for the territory the provider had on the day of the sale.
+
+> **The data in `data/` is reconstructed sample data.** The official files were not supplied with
+> the requirement. The sample files follow section 2 of the requirement (file names, row counts
+> and data quality cases); all other values are made up. Before you submit, replace them with the
+> official files (see [Using the official files](#using-the-official-files)).
+
+## Architecture
+
+```
+src_hcp_master_day1.csv --+
+src_hcp_master_day2.csv --+-> stg_hcp_raw -> stg_hcp_clean -> Dim_HCP (SCD2) --+
+                              (as received)  (cleansed)          |             |
+                                                     control_table (watermark) |
+                                                                               v
+src_product_master.csv -----> cleansing ------------> Dim_Product (SCD1) -> Fact_Rx_Sales
+src_rx_sales.csv -----------> cleansing -> stg_rx_sales (key lookup) ----------^
+```
+
+The star schema is drawn in `docs/star_schema_diagram.png`. Every column is mapped in
+`docs/STTM_Pharma_HCP_SCD2.xlsx`.
+
+## Project structure
+
+```
+pharma_hcp_scd2_etl/
+├── .gitignore
+├── README.md
+├── requirements.txt
+├── config/config.ini                # real values (ignored by Git)
+├── config/config.example.ini        # placeholders
+├── data/                            # the 4 source files (sample data)
+├── ddl/01_create_tables.sql         # database, star schema, control_table, staging, audit
+├── ddl/02_seed_data.sql             # UNKNOWN provider (-1) and starting watermark
+├── src/run_pipeline.py              # the script to run
+├── src/common.py                    # config, log file, CSV and SQL file helpers
+├── src/db_connector.py              # connection factory and pool
+├── src/cleansing.py                 # whitespace, casing, defaults, email, dates, money
+├── src/etl_dim_hcp.py               # watermark, deduplication, SCD Type 2
+├── src/etl_dim_product.py           # SCD Type 1
+├── src/etl_fact_sales.py            # key lookup and amounts
+├── tests/run_etl_tests.py           # runs the tests, writes the test document and evidence
+├── tests/test_d1 ... test_f2 .sql   # queries and expected results, one file per test
+├── tests/evidence_queries.sql       # queries for the evidence files
+├── docs/STTM_Pharma_HCP_SCD2.xlsx
+├── docs/star_schema_diagram.png
+├── docs/ETL_Test_Execution_Document.xlsx
+├── docs/evidence/                   # CSV extracts
+├── output/                          # rejected_records_<timestamp>.csv (only if rows are rejected)
+└── logs/                            # <script>_<YYYYMMDD_HHMMSS>.log
+```
+
+## How to run
+
+You need MySQL 8.0.16 or later and Python 3.10.
+
+1. Put your MySQL password in `config/config.ini` (replace `your_password`). If the file is
+   missing, copy `config/config.example.ini` to `config/config.ini` and fill it in.
+2. `pip3.10 install -r requirements.txt`
+3. From the project folder:
+
+```
+python3.10 src/run_pipeline.py
+python3.10 tests/run_etl_tests.py
+```
+
+Both scripts return 0 on success and 1 on failure. To use another config file, add
+`--config <path>` or set the environment variable `PHARMA_ETL_CONFIG`.
+
+### Using the official files
+
+1. Copy the 4 official files over the files in `data/` (same names).
+2. Change `data_note` in `config/config.ini`. This text is printed in the test document.
+3. Remove the sample data from MySQL: `DROP DATABASE pharma_hcp_dw;`. Otherwise the watermark
+   of the sample data hides the official rows.
+4. Run both scripts again. They replace the test document and the evidence files.
+
+If an official file has other column names, the pipeline stops and names the missing columns.
+
+## Pipeline steps
+
+| Step | Requirement | What happens |
+|---|---|---|
+| 1 | - | Read config.ini and start the timestamped log file |
+| 2 | Step 1 | Create the database and tables, seed the UNKNOWN provider and the watermark |
+| 3 | - | Validate the 4 CSV files |
+| 4 | Step 2 | Load Day 1 into Dim_HCP and advance the watermark |
+| 5 | Step 3 | Load Day 2 into Dim_HCP with SCD Type 2 and advance the watermark |
+| 6 | Step 4 | Load Dim_Product (SCD Type 1) |
+| 7 | Step 4 | Load Fact_Rx_Sales with the provider version valid on the sale date |
+| 8 | - | Count the rows, check the active versions and print the summary |
+
+## Expected result
+
+| Table | Rows |
+|---|---|
+| Dim_HCP after Day 1 | 9 (8 active + 1 default) |
+| Dim_HCP after Day 2 | 13 (10 active + 2 expired + 1 default) |
+| Dim_Product | 5 |
+| Fact_Rx_Sales | 11 |
+
+| Provider | Territory | Tier | Valid from | Valid to | Current |
+|---|---|---|---|---|---|
+| HCP-001 | SOUTH-T1 | Gold | 2026-12-01 08:00:00 | 2026-12-05 23:59:59 | No |
+| HCP-001 | SOUTH-T3 | Platinum | 2026-12-06 00:00:00 | 9999-12-31 23:59:59 | Yes |
+| HCP-003 | WEST-T1 | Silver | 2026-12-01 08:20:00 | 2026-12-05 23:59:59 | No |
+| HCP-003 | WEST-T2 | Silver | 2026-12-06 00:00:00 | 9999-12-31 23:59:59 | Yes |
+
+RX-1009 (6 December, HCP-001) uses the SOUTH-T3 version. RX-1011 (HCP-999) uses `hcp_sk = -1`.
+Running the pipeline again changes nothing: same row counts and same surrogate keys.
+
+## Tests
+
+| Test | Checks |
+|---|---|
+| D-1 | Row counts after Day 1 and after Day 2 |
+| D-2 | Rows per territory and status |
+| D-3 | One active version per provider, no overlapping versions |
+| D-4 | Raw and cleansed values side by side for HCP-001, HCP-002 and HCP-004 |
+| D-5 | No NULL, blank, badly cased or invalid values |
+| F-1 | Amounts and net sales bands (< 1K, 1K - 3K, > 3K) |
+| F-2 | No unlinked keys, RX-1009 and RX-1011, right version for every sale |
+
+## Design decisions
+
+- **DATETIME instead of TIMESTAMP:** a MySQL TIMESTAMP ends in 2038 and cannot store 9999-12-31.
+- **No hardcoded realignment date:** a new version starts at midnight of the source
+  `modified_date`. The old version ends one second earlier.
+- **Date comparison for sales:** `rx_date` has no time, so it is compared with the date part of
+  the version dates. A sale on the first day of a version matches.
+- **Tracked columns:** territory_code, tier, specialty and clinic_city create a new version. A
+  change in only full_name, npi or email updates the active version in place.
+- **Second change on the same day:** the active version is updated in place, so versions never
+  overlap.
+- **Transactions:** expiring, inserting and the watermark are one transaction per file. If
+  anything fails, the whole file is rolled back.
+- **Post Day 1 count:** `etl_batch_audit` stores the row counts and the watermark of each batch,
+  so test D-1 can still check the Day 1 result later.
+- **Rejected rows:** an unknown product, an invalid price, quantities that are not positive, and
+  NRx above TRx are logged as WARNING and written to `output/`. The run continues.
+- **Zero NRx:** rejected, because the requirement says "positive integer". Set
+  `allow_zero_nrx = true` in `config.ini` to accept it.
+- **Price changes:** Dim_Product keeps only the latest price. If a price changes and the sales
+  file is loaded again, the amounts of those sales are recalculated with the new price.
+- **Database name:** to change it, change `config.ini`, both files in `ddl/` and the `USE` line
+  in the files in `tests/`.

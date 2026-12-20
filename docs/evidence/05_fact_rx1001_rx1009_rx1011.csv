@@ -1,0 +1,4 @@
+rx_id,rx_date,source_hcp_id,hcp_sk,dim_hcp_id,territory_code,tier,is_current,eff_start_date,eff_end_date,product_id,product_sk,trx_qty,nrx_qty,gross_sales_amt,discount_amt,net_sales_amt,nrx_pct,load_timestamp
+RX-1001,2026-12-01,HCP-001,1,HCP-001,SOUTH-T1,Gold,0,2026-12-01 08:00:00,2026-12-05 23:59:59,PRD-101,1,10,4,1200.00,120.00,1080.00,40.00,2026-12-21 00:28:21
+RX-1009,2026-12-06,HCP-001,9,HCP-001,SOUTH-T3,Platinum,1,2026-12-06 00:00:00,9999-12-31 23:59:59,PRD-105,5,12,5,3720.00,297.60,3422.40,41.67,2026-12-21 00:28:21
+RX-1011,2026-12-06,HCP-999,-1,UNKNOWN,UNASSIGNED,Standard,1,1900-01-01 00:00:00,9999-12-31 23:59:59,PRD-101,1,5,2,600.00,60.00,540.00,40.00,2026-12-21 00:28:21
