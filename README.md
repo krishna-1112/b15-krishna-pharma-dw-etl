@@ -25,7 +25,7 @@ src_rx_sales.csv -----------> cleansing -> stg_rx_sales (key lookup) ----------^
 
 The full technical documentation is in `docs/Pharma_HCP_SCD2_ETL_Documentation.docx`.
 The star schema is drawn in `docs/star_schema_diagram.png`. Every column is mapped in
-`docs/STTM_Pharma_HCP_SCD2.xlsx`.
+`docs/STTM_Pharma_HCP.xlsx` (Dimension and Fact sheets).
 
 ## Project structure
 
@@ -49,9 +49,10 @@ pharma_hcp_scd2_etl/
 ├── tests/run_etl_tests.py           # runs the tests, writes the test document and evidence
 ├── tests/test_d1 ... test_f2 .sql   # queries and expected results, one file per test
 ├── tests/evidence_queries.sql       # queries for the evidence files
-├── docs/STTM_Pharma_HCP_SCD2.xlsx
+├── docs/STTM_Pharma_HCP.xlsx          # source-to-target mapping (Dimension + Fact)
 ├── docs/star_schema_diagram.png
 ├── docs/ETL_Test_Execution_Document.xlsx
+├── docs/ETL_Testing_Pharma_HCP.xlsx   # RCT / RRC / DRC / CLC / STRAT / RI / SCD2 tests
 ├── docs/evidence/                   # CSV extracts
 ├── output/                          # rejected_records_<timestamp>.csv (only if rows are rejected)
 └── logs/                            # <script>_<YYYYMMDD_HHMMSS>.log
