@@ -14,21 +14,27 @@ USE pharma_hcp_dw;
 
 -- check: Sales per net sales band (band, sales, TRx, NRx, gross, discount, net)
 -- expected: INFO
-SELECT CASE WHEN net_sales_amt < 1000 THEN '< 1K'
-            WHEN net_sales_amt <= 3000 THEN '1K - 3K'
-            ELSE '> 3K' END AS band,
-       COUNT(*) AS sales, SUM(trx_qty) AS trx, SUM(nrx_qty) AS nrx,
-       SUM(gross_sales_amt) AS gross, SUM(discount_amt) AS discount,
-       SUM(net_sales_amt) AS net
-FROM Fact_Rx_Sales
-GROUP BY band
-ORDER BY MIN(net_sales_amt);
+-- All 3 bands are listed, also a band without sales (shown with 0).
+SELECT b.band, COUNT(f.rx_id) AS sales,
+       COALESCE(SUM(f.trx_qty), 0) AS trx, COALESCE(SUM(f.nrx_qty), 0) AS nrx,
+       COALESCE(SUM(f.gross_sales_amt), 0.00) AS gross,
+       COALESCE(SUM(f.discount_amt), 0.00) AS discount,
+       COALESCE(SUM(f.net_sales_amt), 0.00) AS net
+FROM (SELECT 1 AS band_no, '< 1K' AS band
+      UNION ALL SELECT 2, '1K - 3K'
+      UNION ALL SELECT 3, '> 3K') b
+LEFT JOIN Fact_Rx_Sales f
+       ON b.band_no = CASE WHEN f.net_sales_amt < 1000 THEN 1
+                           WHEN f.net_sales_amt <= 3000 THEN 2 ELSE 3 END
+GROUP BY b.band_no, b.band
+ORDER BY b.band_no;
 
--- check: Total sales and number of bands that have sales
--- expected: 11 | 3
+-- check: Every sale falls into exactly one band (sales, sales placed in a band)
+-- expected: 11 | 11
 SELECT COUNT(*) AS sales,
-       COUNT(DISTINCT CASE WHEN net_sales_amt < 1000 THEN 1
-                           WHEN net_sales_amt <= 3000 THEN 2 ELSE 3 END) AS bands
+       SUM(CASE WHEN net_sales_amt < 1000 THEN 1 ELSE 0 END)
+     + SUM(CASE WHEN net_sales_amt >= 1000 AND net_sales_amt <= 3000 THEN 1 ELSE 0 END)
+     + SUM(CASE WHEN net_sales_amt > 3000 THEN 1 ELSE 0 END) AS placed_in_a_band
 FROM Fact_Rx_Sales;
 
 -- check: Stored amounts that differ from the formulas, recalculated from source and catalog

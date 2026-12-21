@@ -6,10 +6,10 @@ The pipeline loads healthcare providers (HCPs), products and prescription sales 
 schema. When a provider moves to another territory, the old version is kept (SCD Type 2), so a
 sale always counts for the territory the provider had on the day of the sale.
 
-> **The data in `data/` is reconstructed sample data.** The official files were not supplied with
-> the requirement. The sample files follow section 2 of the requirement (file names, row counts
-> and data quality cases); all other values are made up. Before you submit, replace them with the
-> official files (see [Using the official files](#using-the-official-files)).
+> **The data in `data/` is the official Batch 15 source data** (`commercial_pharma_source_files.zip`).
+> `src_rx_sales.csv` also has `unit_price`, `discount_amt` and `created_date` columns. The pipeline
+> does not use them: amounts are calculated from `Dim_Product`, as the STTM requires. For RX-1011
+> the file has a discount of 0.00, but the calculated discount is 337.50 (15% of 2250.00).
 
 ## Architecture
 
@@ -23,6 +23,7 @@ src_product_master.csv -----> cleansing ------------> Dim_Product (SCD1) -> Fact
 src_rx_sales.csv -----------> cleansing -> stg_rx_sales (key lookup) ----------^
 ```
 
+The full technical documentation is in `docs/Pharma_HCP_SCD2_ETL_Documentation.docx`.
 The star schema is drawn in `docs/star_schema_diagram.png`. Every column is mapped in
 `docs/STTM_Pharma_HCP_SCD2.xlsx`.
 
@@ -35,7 +36,7 @@ pharma_hcp_scd2_etl/
 ├── requirements.txt
 ├── config/config.ini                # real values (ignored by Git)
 ├── config/config.example.ini        # placeholders
-├── data/                            # the 4 source files (sample data)
+├── data/                            # the 4 official source files
 ├── ddl/01_create_tables.sql         # database, star schema, control_table, staging, audit
 ├── ddl/02_seed_data.sql             # UNKNOWN provider (-1) and starting watermark
 ├── src/run_pipeline.py              # the script to run
@@ -73,12 +74,12 @@ python3.10 tests/run_etl_tests.py
 Both scripts return 0 on success and 1 on failure. To use another config file, add
 `--config <path>` or set the environment variable `PHARMA_ETL_CONFIG`.
 
-### Using the official files
+### Replacing the source files
 
-1. Copy the 4 official files over the files in `data/` (same names).
+1. Copy the new files over the files in `data/` (same names).
 2. Change `data_note` in `config/config.ini`. This text is printed in the test document.
-3. Remove the sample data from MySQL: `DROP DATABASE pharma_hcp_dw;`. Otherwise the watermark
-   of the sample data hides the official rows.
+3. Remove the old data from MySQL: `DROP DATABASE pharma_hcp_dw;`. Otherwise the watermark
+   of the old data hides the new rows.
 4. Run both scripts again. They replace the test document and the evidence files.
 
 If an official file has other column names, the pipeline stops and names the missing columns.

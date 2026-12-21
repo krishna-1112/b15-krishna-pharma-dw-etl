@@ -1,10 +1,10 @@
 hcp_id,npi,full_name,specialty,clinic_city,territory_code,tier,email,created_date,modified_date
-HCP-001,1000000001,dr. anil sharma,cardiology,chennai,south-t1,silver,Anil.Sharma@Example.com,2026-12-01 08:00:00,2026-12-01 08:00:00
-HCP-001,1000000001,dr. anil  sharma,CARDIOLOGY,CHENNAI,SOUTH-T1,gold,ANIL.SHARMA@EXAMPLE.COM,2026-12-01 08:00:00,2026-12-01 10:30:00
-HCP-002, 1000000002 ,"  DR.  PRIYA    NAIR ", DERMATOLOGY ,bengaluru,south-t2,GOLD,priya.nair@@example,2026-12-01 08:10:00,2026-12-01 08:10:00
-HCP-003,1000000003,DR. VIKRAM PATEL,orthopedics,MUMBAI,WEST-T1,Silver,vikram.patel@example.com,2026-12-01 08:20:00,2026-12-01 08:20:00
-HCP-004,1000000004,"dr. sunita   rao,",,HYDERABAD,,,,2026-12-01 08:30:00,2026-12-01 08:30:00
-HCP-005,1000000005,Dr. Arjun MEHTA,Neurology,  new   delhi ,NORTH-T1,,arjun.mehta(at)example.com,2026-12-01 08:40:00,2026-12-01 08:40:00
-HCP-006,1000000006,dr. kavita joshi,,pune,WEST-T1,PLATINUM,kavita.joshi@example.com,2026-12-01 08:50:00,2026-12-01 08:50:00
-HCP-007,1000000007,DR. MARIA D'SOUZA,pediatrics,panaji,WEST-T3,standard,,2026-12-01 09:00:00,2026-12-01 09:00:00
-HCP-008,1000000008,dr. rahul  verma ,ONCOLOGY,KOLKATA,,gold, Rahul.Verma@example.com ,2026-12-01 09:10:00,2026-12-01 09:10:00
+HCP-001,1001001001,  dr. anil sharma  ,cardiology,chennai,SOUTH-T1,Gold,ANIL.SHARMA@HOSPITAL.COM,2026-12-01 09:00:00,2026-12-01 09:00:00
+HCP-001,1001001001,dr. anil sharma,CARDIOLOGY,Chennai,SOUTH-T1,Gold,anil.sharma@hospital.com,2026-12-01 09:00:00,2026-12-01 09:05:00
+HCP-002,1001001002,DR. PRIYA   NAIR,Oncology,bengaluru,SOUTH-T2,,,2026-12-01 10:00:00,2026-12-01 10:00:00
+HCP-003,1001001003,dr. rajesh menon,neurology ,MUMBAI,WEST-T1,Silver,rajesh.menon@med.in,2026-12-02 11:00:00,2026-12-02 11:00:00
+HCP-004,1001001004,Dr. Kavita Iyer,Pulmonology,hyderabad,,Bronze,kavita.iyer@clinic.in,2026-12-02 12:30:00,2026-12-02 12:30:00
+HCP-005,1001001005,  dr. suresh kumar,endocrinology,delhi,NORTH-T1,Gold,suresh.k@care.in,2026-12-03 08:45:00,2026-12-03 08:45:00
+HCP-006,1001001006,Dr. Meera Desai,Cardiology,pune,WEST-T2,Silver,meera.desai@heart.in,2026-12-03 14:15:00,2026-12-03 14:15:00
+HCP-007,1001001007,dr. arjun reddy,Oncology,chennai,SOUTH-T1,Platinum,ARJUN@ONCO.IN,2026-12-04 09:20:00,2026-12-04 09:20:00
+HCP-008,1001001008,Dr. Sneha Kulkarni,,bengaluru,SOUTH-T2,Bronze,sneha.k@med.in,2026-12-04 16:00:00,2026-12-04 16:00:00

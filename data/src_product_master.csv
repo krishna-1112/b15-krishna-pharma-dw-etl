@@ -1,6 +1,6 @@
 product_id,brand_name,therapeutic_area,unit_price,rebate_pct,launch_date
-PRD-101,  cardio   shield ,cardiology,120.00,10.00,2019-04-15
-PRD-102,DERMA GLOW, Dermatology ,85.50,5.00,2020-09-01
-PRD-103,neuro  calm,NEUROLOGY,250.00,,2021-01-20
-PRD-104,Pedia Care,pediatrics ,45.75,12.50,2018-06-10
-PRD-105,ONCO   GUARD,  oncology,310.00,8.00,2023-11-05
+PRD-101,cardioshield xr,CARDIOLOGY,120.0,10.0,2022-05-15
+PRD-102,  oncomax iv ,oncology,450.0,15.0,2023-08-01
+PRD-103,neurocalm 10mg,Neurology,85.0,,2021-11-20
+PRD-104,respiraclear,pulmonology,65.0,5.0,2024-02-10
+PRD-105,glucobalance,endocrinology,42.0,8.0,2020-07-05
