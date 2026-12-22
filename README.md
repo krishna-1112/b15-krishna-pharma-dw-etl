@@ -39,7 +39,7 @@ Files are named as in *Batch 15 Case Study — Deliverable Naming Standards*
 | DEL-03 Python codebase | `src/`: `db_connector.py`, `cleansing.py`, `etl_dim_hcp.py`, `etl_fact_sales.py` |
 | DEL-04 SQL DDL & seed | `ddl/01_create_tables.sql`, `ddl/02_seed_control_and_defaults.sql` (run in this order) |
 | DEL-05 ETL testing | `docs/B15_Krishna_Pharma_ETL_TestReport_v1.0.xlsx`; queries in `tests/validation_dim_checks.sql`, `tests/validation_fact_checks.sql` |
-| DEL-06 Execution evidence | `docs/evidence/B15_Krishna_Evidence_<CheckName>.png` snapshots, drawn by `tests/run_etl_tests.py` from `tests/evidence_queries.sql` (ControlTable_BeforeDay2, ControlTable_Day2, DimHCP_SCD2, FactRx_SCD2_Orphan, plus ControlTable_Current, DimHCP_AllRows, BatchAudit) |
+| DEL-06 Execution evidence | `docs/evidence/`: screenshots of the queries run in the mysql client (ControlTable_BeforeDay2, ControlTable_AfterDay2, DimHCP_SCD2, FactRx_SCD2_Orphan); queries in `tests/evidence_screenshot_queries.sql` |
 | DEL-07 GitHub repository | `b15-krishna-pharma-dw-etl` (private) |
 
 ## Project structure
@@ -61,13 +61,14 @@ pharma_hcp_scd2_etl/
 ├── tests/run_etl_tests.py           # runs the tests, writes the test document and evidence
 ├── tests/validation_dim_checks.sql  # tests D-1 to D-5: queries and expected results
 ├── tests/validation_fact_checks.sql # tests F-1 and F-2: queries and expected results
-├── tests/evidence_queries.sql       # queries for the evidence files
+├── tests/evidence_queries.sql       # extracts drawn by run_etl_tests.py into extra/evidence
+├── tests/evidence_screenshot_queries.sql # queries behind the screenshots in docs/evidence
 ├── docs/B15_Krishna_Pharma_STTM_Dimension_v1.0.xlsx    # DEL-01 STTM: Dim_HCP, Dim_Product, control_table
 ├── docs/B15_Krishna_Pharma_STTM_Fact_v1.0.xlsx         # DEL-01 STTM: Fact_Rx_Sales
 ├── docs/B15_Krishna_Pharma_LDM_v1.0.docx               # DEL-02 logical data model
 ├── docs/B15_Krishna_Pharma_PDM_v1.0.docx               # DEL-02 physical data model
 ├── docs/B15_Krishna_Pharma_ETL_TestReport_v1.0.xlsx   # DEL-05 RCT / RRC / DRC / CLC / STRAT / RI / SCD2
-├── docs/evidence/                   # DEL-06 B15_Krishna_Evidence_<CheckName>.png snapshots
+├── docs/evidence/                   # DEL-06 B15_Krishna_Evidence_<CheckName>.png screenshots
 ├── output/                          # rejected_records_<timestamp>.csv (only if rows are rejected)
 └── logs/                            # <script>_<YYYYMMDD_HHMMSS>.log
 ```
@@ -95,7 +96,7 @@ Both scripts return 0 on success and 1 on failure. To use another config file, a
 2. Change `data_note` in `config/config.ini`. This text is printed in the test document.
 3. Remove the old data from MySQL: `DROP DATABASE pharma_hcp_dw;`. Otherwise the watermark
    of the old data hides the new rows.
-4. Run both scripts again. They replace the test document and the evidence files.
+4. Run both scripts again. They replace the test document and the generated snapshots in `extra/evidence/`; the screenshots in `docs/evidence/` are not changed.
 
 If an official file has other column names, the pipeline stops and names the missing columns.
 

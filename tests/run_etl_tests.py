@@ -349,7 +349,7 @@ def step_4_write_document(results, extracts, data_note, db, server_version, path
 
     # Sheet 4: evidence snapshots and the terminal screenshots that must be taken by hand
     sheet = book.create_sheet("Evidence")
-    write_table(sheet, 1, ["Snapshot (docs/evidence)", "Rows"], extracts, [60, 60])
+    write_table(sheet, 1, ["Generated snapshot (evidence_dir)", "Rows"], extracts, [60, 60])
     screenshots = [
         ("etl_fact_sales.py: terminal with the execution summary", "src/etl_fact_sales.py",
          f"{prefix}Pipeline_Run.png"),
