@@ -23,8 +23,8 @@ src_product_master.csv -----> cleansing ------------> Dim_Product (SCD1) -> Fact
 src_rx_sales.csv -----------> cleansing -> stg_rx_sales (key lookup) ----------^
 ```
 
-The full technical documentation is in `docs/Pharma_HCP_SCD2_ETL_Documentation.docx`.
-The star schema is drawn in `docs/star_schema_diagram.png`. Every column is mapped in
+The data model is in `docs/B15_Krishna_Pharma_LDM_v1.0.docx` (logical) and
+`docs/B15_Krishna_Pharma_PDM_v1.0.docx` (physical). Every column is mapped in
 `docs/B15_Krishna_Pharma_STTM_v1.0.xlsx` (Dimension and Fact sheets).
 
 ## Batch 15 deliverables
@@ -68,8 +68,6 @@ pharma_hcp_scd2_etl/
 ├── docs/B15_Krishna_Pharma_STTM_v1.0.xlsx              # DEL-01 source-to-target mapping
 ├── docs/B15_Krishna_Pharma_LDM_v1.0.docx               # DEL-02 logical data model
 ├── docs/B15_Krishna_Pharma_PDM_v1.0.docx               # DEL-02 physical data model
-├── docs/star_schema_diagram.png
-├── docs/B15_Krishna_Pharma_ETL_TestExecution_v1.0.xlsx # written by tests/run_etl_tests.py
 ├── docs/B15_Krishna_Pharma_ETL_TestReport_v1.0.xlsx   # DEL-05 RCT / RRC / DRC / CLC / STRAT / RI / SCD2
 ├── docs/evidence/                   # DEL-06 B15_Krishna_Evidence_<CheckName>.csv
 ├── output/                          # rejected_records_<timestamp>.csv (only if rows are rejected)
