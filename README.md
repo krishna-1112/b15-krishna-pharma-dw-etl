@@ -70,7 +70,7 @@ pharma_hcp_scd2_etl/
 ├── docs/B15_Krishna_Pharma_LDM_v1.0.docx               # DEL-02 logical data model
 ├── docs/B15_Krishna_Pharma_PDM_v1.0.docx               # DEL-02 physical data model
 ├── docs/B15_Krishna_Pharma_ETL_TestReport_v1.0.xlsx   # DEL-05 RCT / RRC / DRC / CLC / STRAT / RI / SCD2
-├── docs/evidence/                   # DEL-06 B15_Krishna_Evidence_<CheckName>.csv
+├── docs/evidence/                   # DEL-06 B15_Krishna_Evidence_<CheckName>.png / .csv
 ├── output/                          # rejected_records_<timestamp>.csv (only if rows are rejected)
 └── logs/                            # <script>_<YYYYMMDD_HHMMSS>.log
 ```
