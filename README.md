@@ -39,14 +39,7 @@ pharma_hcp_scd2_etl/
 ├── data/                            # the 4 official source files
 ├── ddl/01_create_tables.sql         # database, star schema, control_table, staging, audit
 ├── ddl/02_seed_data.sql             # UNKNOWN provider (-1) and starting watermark
-├── src/run_pipeline.py              # the script to run
-├── src/common.py                    # config, log file, CSV and SQL file helpers
-├── src/db_connector.py              # connection factory and pool
-├── src/cleansing.py                 # whitespace, casing, defaults, email, dates, money
-├── src/etl_dim_hcp.py               # watermark, deduplication, SCD Type 2
-├── src/etl_dim_product.py           # SCD Type 1
-├── src/etl_fact_sales.py            # key lookup and amounts
-├── tests/run_etl_tests.py           # runs the tests, writes the test document and evidence
+├── src/run_pipeline.py              # the ONE script: load, tests, evidence, test document
 ├── tests/test_d1 ... test_f2 .sql   # queries and expected results, one file per test
 ├── tests/evidence_queries.sql       # queries for the evidence files
 ├── docs/STTM_Pharma_HCP.xlsx          # source-to-target mapping (Dimension + Fact)
@@ -69,10 +62,10 @@ You need MySQL 8.0.16 or later and Python 3.10.
 
 ```
 python3.10 src/run_pipeline.py
-python3.10 tests/run_etl_tests.py
 ```
 
-Both scripts return 0 on success and 1 on failure. To use another config file, add
+This one script loads the data and then runs the tests. It returns 0 on success and 1 on failure
+(also when a test fails). To use another config file, add
 `--config <path>` or set the environment variable `PHARMA_ETL_CONFIG`.
 
 ### Replacing the source files
@@ -81,7 +74,7 @@ Both scripts return 0 on success and 1 on failure. To use another config file, a
 2. Change `data_note` in `config/config.ini`. This text is printed in the test document.
 3. Remove the old data from MySQL: `DROP DATABASE pharma_hcp_dw;`. Otherwise the watermark
    of the old data hides the new rows.
-4. Run both scripts again. They replace the test document and the evidence files.
+4. Run `src/run_pipeline.py` again. It replaces the test document and the evidence files.
 
 If an official file has other column names, the pipeline stops and names the missing columns.
 
@@ -96,7 +89,10 @@ If an official file has other column names, the pipeline stops and names the mis
 | 5 | Step 3 | Load Day 2 into Dim_HCP with SCD Type 2 and advance the watermark |
 | 6 | Step 4 | Load Dim_Product (SCD Type 1) |
 | 7 | Step 4 | Load Fact_Rx_Sales with the provider version valid on the sale date |
-| 8 | - | Count the rows, check the active versions and print the summary |
+| 8 | - | Count the rows and check the active versions |
+| 9 | - | Run the tests D-1 to F-2 (`tests/test_*.sql`) |
+| 10 | - | Export the evidence CSV files to `docs/evidence/` |
+| 11 | - | Write `docs/ETL_Test_Execution_Document.xlsx` and print the summary |
 
 ## Expected result
 

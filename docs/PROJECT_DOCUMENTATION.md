@@ -2,10 +2,10 @@
 
 **Case study:** Batch 15 — HCP Territory Realignment and Rx Revenue Attribution
 **Stack:** Python 3.10 · MySQL 8.0.16+ · pandas · mysql-connector-python · openpyxl
-**Entry points:** `src/run_pipeline.py` (load) · `tests/run_etl_tests.py` (validation)
+**Script:** `src/run_pipeline.py` (one script: load, tests, evidence and test document)
 
 > The quick start is in [`README.md`](../README.md). This document explains how the pipeline
-> works, module by module and table by table, and the reasons for each design choice.
+> works, step by step and table by table, and the reasons for each design choice.
 
 ---
 
@@ -23,7 +23,7 @@
 10. [Configuration reference](#10-configuration-reference)
 11. [Logging and outputs](#11-logging-and-outputs)
 12. [Validation suite](#12-validation-suite)
-13. [Module reference](#13-module-reference)
+13. [Function reference](#13-function-reference)
 14. [Operations runbook](#14-operations-runbook)
 15. [Design decisions and assumptions](#15-design-decisions-and-assumptions)
 16. [Glossary](#16-glossary)
@@ -194,7 +194,7 @@ Data-quality cases in the official files:
 
 ## 5. Pipeline walkthrough
 
-`src/run_pipeline.py` runs eight steps in order. Each step writes `step_N: … started` and
+`src/run_pipeline.py` runs eleven steps in order. Each step writes `step_N: … started` and
 `step_N completed …` to the log.
 
 ```mermaid
@@ -206,7 +206,10 @@ flowchart TD
     S5 --> S6[6 · Products → Dim_Product SCD1]
     S6 --> S7[7 · Sales → Fact_Rx_Sales]
     S7 --> S8[8 · Verify counts + one active version]
-    S8 --> SUM[Execution summary · exit 0/1]
+    S8 --> S9[9 · Run tests D-1 to F-2]
+    S9 --> S10[10 · Export evidence CSVs]
+    S10 --> S11[11 · Write test document]
+    S11 --> SUM[Execution summary · exit 0/1]
 ```
 
 | Step | Function | What happens | Commit |
@@ -219,9 +222,12 @@ flowchart TD
 | 6 | `step_6_load_products` | Cleanse, compare with `Dim_Product` (`FOR UPDATE`), insert new and overwrite changed products | 1 commit |
 | 7 | `step_7_load_sales` | Cleanse, stage, find the keys at the sale date, calculate the amounts, insert or update | 1 commit |
 | 8 | `step_8_verify_load` | Counts rows; fails if any `hcp_id` does not have exactly one `is_current` row | — |
+| 9 | `step_9_run_tests` | Runs every check in `tests/test_*.sql` and compares actual with expected — see [§12](#12-validation-suite) | read-only |
+| 10 | `step_10_export_evidence` | Writes each query of `tests/evidence_queries.sql` to `docs/evidence/<name>.csv` | read-only |
+| 11 | `step_11_write_document` | Writes `docs/ETL_Test_Execution_Document.xlsx` | — |
 
 From step 2 onwards, one pooled connection (`pharma_pool`, `autocommit=False`) and one dictionary
-cursor are used.
+cursor are used. Steps 9 to 11 use a plain cursor in a read-only transaction.
 
 ### 5.1 Run result (official data)
 
@@ -238,7 +244,7 @@ equal, and the counts and surrogate keys stay the same (`0 inserted, 0 updated`;
 
 ## 6. SCD Type 2 logic in detail
 
-`etl_dim_hcp.process_hcp_batch` runs one provider file as **one transaction**:
+`process_hcp_batch` runs one provider file as **one transaction**:
 
 ```mermaid
 sequenceDiagram
@@ -343,7 +349,7 @@ Result for the realigned providers:
 
 ## 7. Cleansing rules
 
-All rules are in `src/cleansing.py`. The functions are pure: they do not use the database or the
+All rules are in the cleansing functions of `src/run_pipeline.py` (section `TEXT`, `DATES`, `NUMBERS`). The functions are pure: they do not use the database or the
 log. A value that cannot be repaired raises `ValueError`; the caller rejects the row.
 
 **Missing values:** after trimming, `''`, `NULL`, `N/A`, `#N/A`, `NA`, `NONE` and `NAN`
@@ -457,7 +463,7 @@ recalculates those sales with the new price.
 | Product file | All inserts and updates |
 | Sales file | Staging, inserts and updates |
 
-If any error occurs, the open transaction is rolled back (`db_connector.rollback`). Earlier
+If any error occurs, the open transaction is rolled back (`rollback_connection`). Earlier
 committed steps stay. Because every step is idempotent, you can simply run the pipeline again
 after a fix.
 
@@ -532,16 +538,20 @@ Sales With Unknown Provider    : 1
 Dim_HCP (total/active/expired) : 13 / 10 / 2
 Dim_Product Rows               : 5
 Fact_Rx_Sales Rows             : 11
+Tests Run / Failed             : 7 / 0
+Checks Passed / Failed         : 30 / 0
+Information Queries            : 4
+Evidence Files Written         : 7
 Status                         : SUCCESS
 ```
 
-- **Exit code:** `0` on success, `1` on failure (both scripts), so they can be used in schedulers
-  and CI.
+- **Exit code:** `0` on success, `1` on failure (also when a test check fails), so the script can
+  be used in schedulers and CI.
 
 ## 12. Validation suite
 
-`tests/run_etl_tests.py` opens a **read-only** transaction, runs every `tests/test_*.sql`, exports
-the evidence and writes `docs/ETL_Test_Execution_Document.xlsx`.
+Steps 9 to 11 of `src/run_pipeline.py` open a **read-only** transaction, run every `tests/test_*.sql`,
+export the evidence and writes `docs/ETL_Test_Execution_Document.xlsx`.
 
 ### 12.1 Test file format
 
@@ -588,7 +598,7 @@ Last run (21-12-2026, official data): **7 tests, 30 checks passed, 0 failed, 4 i
 | `06_dim_hcp_all_rows.csv` | Full Dim_HCP |
 | `07_batch_audit.csv` | Every committed provider batch |
 
-Each extract is preceded by a `-- extract: <name>` line. The runner checks that the number of
+Each extract is preceded by a `-- extract: <name>` line. Step 10 checks that the number of
 names matches the number of queries.
 
 ### 12.4 Test execution document
@@ -600,39 +610,23 @@ names matches the number of queries.
 | SQL Queries | The exact SQL that was run |
 | Evidence | The CSV extracts and a list of screenshots to add by hand |
 
-## 13. Module reference
+## 13. Function reference
 
-| Module | Key items |
+Everything is in one script, `src/run_pipeline.py`. Its sections, from top to bottom:
+
+| Section | Key items |
 |---|---|
-| `src/common.py` | `BASE_DIR`, `resolve(path)`, `read_config(description)`, `setup_logging(dir, script)`, `read_sql_statements(path)` (splits on `;` at line end, skips `--` lines), `read_csv_rows(path, rejects)`, `reject(...)`, `raw_text(row)`, `write_rejects(rejects, dir)` |
-| `src/db_connector.py` | `connect_server(db)` (no database, for the DDL), `create_pool(db)`, `rollback(conn)`, `close(conn, cursor)` |
-| `src/cleansing.py` | Text, date, decimal and quantity functions (see [§7](#7-cleansing-rules)); constants `NULL_WORDS`, `DEFAULT_EMAIL` |
-| `src/etl_dim_hcp.py` | `HCP_COLUMNS`, `TRACKED_COLUMNS`, `UNTRACKED_COLUMNS`, `UNKNOWN_HCP_SK = -1`; `cleanse_hcp`, `stage_hcp_rows`, `read_watermark`, `read_delta`, `classify_delta`, `write_dimension`, `advance_watermark`, `write_audit`, `process_hcp_batch`, `step_4_…`, `step_5_…` |
-| `src/etl_dim_product.py` | `PRODUCT_COLUMNS`, `COMPARED_COLUMNS`; `cleanse_product`, `step_6_load_products` |
-| `src/etl_fact_sales.py` | `RX_COLUMNS`, `FACT_COLUMNS`; `cleanse_sale`, `calculate_amounts`, `stage_sales`, `resolve_keys`, `step_7_load_sales` |
-| `src/run_pipeline.py` | `step_1`…`step_3`, `step_8_verify_load`, `print_summary`, `main()` |
-| `tests/run_etl_tests.py` | `read_test_file`, `step_2_run_tests`, `step_3_export_evidence`, `step_4_write_document`, `main()` |
-
-Module dependencies:
-
-```mermaid
-flowchart LR
-    RP[run_pipeline] --> C[common]
-    RP --> DB[db_connector]
-    RP --> H[etl_dim_hcp]
-    RP --> P[etl_dim_product]
-    RP --> F[etl_fact_sales]
-    H --> CL[cleansing]
-    P --> CL
-    F --> CL
-    F --> H
-    H --> C
-    P --> C
-    F --> C
-    DB --> C
-    T[tests/run_etl_tests] --> C
-    T --> DB
-```
+| Constants | `BASE_DIR`, `SCRIPT_NAME`, `NULL_WORDS`, `DEFAULT_EMAIL`, `UNKNOWN_HCP_SK = -1`, `OPEN_END_DATE`, `HCP_COLUMNS`, `TRACKED_COLUMNS`, `UNTRACKED_COLUMNS`, `PRODUCT_COLUMNS`, `COMPARED_COLUMNS`, `RX_COLUMNS`, `FACT_COLUMNS` |
+| Paths, config and log file | `now_text`, `resolve(path)`, `read_config(description)`, `setup_logging(dir, script)` |
+| SQL and CSV files | `read_sql_statements(path)` (splits on `;` at line end, skips `--` lines), `read_csv_rows(path, rejects)`, `reject(...)`, `raw_text(row)`, `write_rejects(rejects, dir)` |
+| Database connections | `connect_server(db)` (no database, for the DDL), `create_pool(db)`, `rollback_connection(conn)`, `close_connection(conn, cursor)` |
+| Cleansing | Text, date, decimal and quantity functions (see [§7](#7-cleansing-rules)) |
+| Dim_HCP helpers | `cleanse_hcp`, `stage_hcp_rows`, `read_watermark`, `read_delta`, `classify_delta`, `write_dimension`, `advance_watermark`, `write_audit`, `process_hcp_batch` |
+| Dim_Product helper | `cleanse_product` |
+| Fact helpers | `cleanse_sale`, `calculate_amounts`, `stage_sales`, `resolve_keys` |
+| Test helpers | `read_test_file`, `row_text`, `write_table` |
+| Steps | `step_1_load_config` … `step_11_write_document` (see [§5](#5-pipeline-walkthrough)) |
+| End | `print_summary`, `main()`, `sys.exit(main())` |
 
 ## 14. Operations runbook
 
@@ -642,7 +636,6 @@ flowchart LR
 cp config/config.example.ini config/config.ini   # then fill in [mysql]
 pip3.10 install -r requirements.txt
 python3.10 src/run_pipeline.py
-python3.10 tests/run_etl_tests.py
 ```
 
 You can also give the config file with `--config path/to/file.ini` or `export PHARMA_ETL_CONFIG=…`.
@@ -663,7 +656,7 @@ read the **first** DAY1/DAY2 audit row.
 2. Update `data_note` in `config.ini`.
 3. `DROP DATABASE pharma_hcp_dw;` — otherwise the old watermark (2026-12-06) hides new rows
    with earlier dates.
-4. Run both scripts again.
+4. Run `src/run_pipeline.py` again.
 
 Note: tests D-1 to F-2 contain expected values for the current official data (for example
 HCP-001/HCP-003, RX-1009, RX-1011, the counts 9/13/5/11). With other files, review the

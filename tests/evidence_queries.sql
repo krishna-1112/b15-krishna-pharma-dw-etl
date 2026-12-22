@@ -1,7 +1,7 @@
 -- =============================================================================
 -- File          : evidence_queries.sql
 -- Objective     : Extracts for DEL-06. The result of each query is written to
---                 docs/evidence/<extract name>.csv by run_etl_tests.py.
+--                 docs/evidence/<extract name>.csv by src/run_pipeline.py (step 10).
 -- Created By    : Krishna
 -- Created Date  : 21-12-2026
 -- Notes         : etl_batch_audit stores the control_table values that the

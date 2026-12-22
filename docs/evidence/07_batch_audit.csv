@@ -1,3 +1,5 @@
 audit_id,batch_name,source_file,rows_read,rows_rejected,rows_in_delta,providers_inserted,versions_expired,updated_in_place,max_created_before,max_modified_before,max_created_after,max_modified_after,dim_total_rows,dim_active_rows,dim_expired_rows,dim_default_rows,load_timestamp
 1,DAY1,src_hcp_master_day1.csv,9,0,9,8,0,0,1900-01-01 00:00:00,1900-01-01 00:00:00,2026-12-04 16:00:00,2026-12-04 16:00:00,9,8,0,1,2026-12-21 11:47:37
 2,DAY2,src_hcp_master_day2.csv,10,0,4,2,2,0,2026-12-04 16:00:00,2026-12-04 16:00:00,2026-12-06 14:00:00,2026-12-06 14:00:00,13,10,2,1,2026-12-21 11:47:37
+3,DAY1,src_hcp_master_day1.csv,9,0,0,0,0,0,2026-12-06 14:00:00,2026-12-06 14:00:00,2026-12-06 14:00:00,2026-12-06 14:00:00,13,10,2,1,2026-12-22 14:19:18
+4,DAY2,src_hcp_master_day2.csv,10,0,0,0,0,0,2026-12-06 14:00:00,2026-12-06 14:00:00,2026-12-06 14:00:00,2026-12-06 14:00:00,13,10,2,1,2026-12-22 14:19:18
