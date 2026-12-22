@@ -4,7 +4,7 @@
 #                 deduplication, watermark filter and SCD Type 2.
 # Created By    : Krishna
 # Created Date  : 21-12-2026
-# Modified Date : 21-12-2026
+# Modified Date : 22-12-2026
 # Modified By   : Krishna
 # Comments      : Day 1 and Day 2 use the same code. Each batch is one
 #                 transaction: staging, expired rows, new rows, watermark and
@@ -28,7 +28,7 @@ import os
 from datetime import datetime, time, timedelta
 
 import cleansing as cl
-from common import LOGGER_NAME, raw_text, read_csv_rows, reject
+from db_connector import LOGGER_NAME, raw_text, read_csv_rows, reject
 
 log = logging.getLogger(LOGGER_NAME)
 

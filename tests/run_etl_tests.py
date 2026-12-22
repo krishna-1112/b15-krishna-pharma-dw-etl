@@ -7,7 +7,7 @@
 # Created Date  : 21-12-2026
 # Modified Date : 22-12-2026
 # Modified By   : Krishna
-# Comments      : Run it after src/run_pipeline.py. The queries and expected
+# Comments      : Run it after src/etl_fact_sales.py. The queries and expected
 #                 results are in tests/validation_*.sql. The database is only read.
 #                 Settings are read from config/config.ini (or --config <path>).
 #                 Log -> logs/run_etl_tests_<YYYYMMDD_HHMMSS>.log
@@ -39,8 +39,8 @@ SCRIPT_NAME = os.path.splitext(os.path.basename(__file__))[0]
 sys.path.insert(0, os.path.join(BASE_DIR, "src"))
 
 import db_connector  # noqa: E402  (needs the src folder in sys.path)
-from common import (LOGGER_NAME, now_text, read_config, read_sql_statements,  # noqa: E402
-                    resolve, setup_logging)
+from db_connector import (LOGGER_NAME, now_text, read_config,  # noqa: E402
+                          read_sql_statements, resolve, setup_logging)
 
 log = logging.getLogger(LOGGER_NAME)
 
@@ -351,7 +351,7 @@ def step_4_write_document(results, extracts, data_note, db, server_version, path
     sheet = book.create_sheet("Evidence")
     write_table(sheet, 1, ["Snapshot (docs/evidence)", "Rows"], extracts, [60, 60])
     screenshots = [
-        ("run_pipeline.py: terminal with the execution summary", "src/run_pipeline.py",
+        ("etl_fact_sales.py: terminal with the execution summary", "src/etl_fact_sales.py",
          f"{prefix}Pipeline_Run.png"),
         ("run_etl_tests.py: terminal with the PASS lines", "tests/run_etl_tests.py",
          f"{prefix}Tests_Run.png")]

@@ -36,7 +36,7 @@ Files are named as in *Batch 15 Case Study — Deliverable Naming Standards*
 |---|---|
 | DEL-01 STTM | `docs/B15_Krishna_Pharma_STTM_Dimension_v1.0.xlsx`, `docs/B15_Krishna_Pharma_STTM_Fact_v1.0.xlsx` |
 | DEL-02 LDM & PDM | `docs/B15_Krishna_Pharma_LDM_v1.0.docx`, `docs/B15_Krishna_Pharma_PDM_v1.0.docx` |
-| DEL-03 Python codebase | `src/`: `db_connector.py`, `cleansing.py`, `etl_dim_hcp.py`, `etl_dim_product.py`, `etl_fact_sales.py`, `common.py`, `run_pipeline.py` |
+| DEL-03 Python codebase | `src/`: `db_connector.py`, `cleansing.py`, `etl_dim_hcp.py`, `etl_fact_sales.py` |
 | DEL-04 SQL DDL & seed | `ddl/01_create_tables.sql`, `ddl/02_seed_control_and_defaults.sql` (run in this order) |
 | DEL-05 ETL testing | `docs/B15_Krishna_Pharma_ETL_TestReport_v1.0.xlsx`; queries in `tests/validation_dim_checks.sql`, `tests/validation_fact_checks.sql` |
 | DEL-06 Execution evidence | `docs/evidence/B15_Krishna_Evidence_<CheckName>.png` snapshots, drawn by `tests/run_etl_tests.py` from `tests/evidence_queries.sql` (ControlTable_BeforeDay2, ControlTable_Day2, DimHCP_SCD2, FactRx_SCD2_Orphan, plus ControlTable_Current, DimHCP_AllRows, BatchAudit) |
@@ -54,13 +54,10 @@ pharma_hcp_scd2_etl/
 ├── data/                            # the 4 official source files
 ├── ddl/01_create_tables.sql         # database, star schema, control_table, staging, audit
 ├── ddl/02_seed_control_and_defaults.sql  # UNKNOWN provider (-1) and starting watermark
-├── src/run_pipeline.py              # the script to run
-├── src/common.py                    # config, log file, CSV and SQL file helpers
-├── src/db_connector.py              # connection factory and pool
+├── src/db_connector.py              # config, log file, CSV / SQL readers, MySQL connection pool
 ├── src/cleansing.py                 # whitespace, casing, defaults, email, dates, money
-├── src/etl_dim_hcp.py               # watermark, deduplication, SCD Type 2
-├── src/etl_dim_product.py           # SCD Type 1
-├── src/etl_fact_sales.py            # key lookup and amounts
+├── src/etl_dim_hcp.py               # Dim_HCP: watermark, deduplication, SCD Type 2 (steps 4-5)
+├── src/etl_fact_sales.py            # the script to run: steps 1-8, Dim_Product (SCD 1), Fact_Rx_Sales
 ├── tests/run_etl_tests.py           # runs the tests, writes the test document and evidence
 ├── tests/validation_dim_checks.sql  # tests D-1 to D-5: queries and expected results
 ├── tests/validation_fact_checks.sql # tests F-1 and F-2: queries and expected results
@@ -85,7 +82,7 @@ You need MySQL 8.0.16 or later and Python 3.10.
 3. From the project folder:
 
 ```
-python3.10 src/run_pipeline.py
+python3.10 src/etl_fact_sales.py
 python3.10 tests/run_etl_tests.py
 ```
 
