@@ -43,6 +43,7 @@ pharma_hcp_scd2_etl/
 ├── tests/test_d1 ... test_f2 .sql   # queries and expected results, one file per test
 ├── tests/evidence_queries.sql       # queries for the evidence files
 ├── docs/STTM_Pharma_HCP.xlsx          # source-to-target mapping (Dimension + Fact)
+├── docs/LDM_PDM_Pharma_HCP.docx       # logical + physical data model diagrams (Word)
 ├── docs/star_schema_diagram.png
 ├── docs/ETL_Test_Execution_Document.xlsx
 ├── docs/ETL_Testing_Pharma_HCP.xlsx   # RCT / RRC / DRC / CLC / STRAT / RI / SCD2 tests
