@@ -39,7 +39,7 @@ Files are named as in *Batch 15 Case Study — Deliverable Naming Standards*
 | DEL-03 Python codebase | `src/`: `db_connector.py`, `cleansing.py`, `etl_dim_hcp.py`, `etl_dim_product.py`, `etl_fact_sales.py`, `common.py`, `run_pipeline.py` |
 | DEL-04 SQL DDL & seed | `ddl/01_create_tables.sql`, `ddl/02_seed_control_and_defaults.sql` (run in this order) |
 | DEL-05 ETL testing | `docs/B15_Krishna_Pharma_ETL_TestReport_v1.0.xlsx`; queries in `tests/validation_dim_checks.sql`, `tests/validation_fact_checks.sql` |
-| DEL-06 Execution evidence | `docs/evidence/B15_Krishna_Evidence_<CheckName>.png` snapshots (ControlTable_BeforeDay2, ControlTable_Day2, DimHCP_SCD2, FactRx_SCD2_Orphan) and the matching `.csv` query results |
+| DEL-06 Execution evidence | `docs/evidence/B15_Krishna_Evidence_<CheckName>.png` snapshots, drawn by `tests/run_etl_tests.py` from `tests/evidence_queries.sql` (ControlTable_BeforeDay2, ControlTable_Day2, DimHCP_SCD2, FactRx_SCD2_Orphan, plus ControlTable_Current, DimHCP_AllRows, BatchAudit) |
 | DEL-07 GitHub repository | `b15-krishna-pharma-dw-etl` (private) |
 
 ## Project structure
@@ -70,7 +70,7 @@ pharma_hcp_scd2_etl/
 ├── docs/B15_Krishna_Pharma_LDM_v1.0.docx               # DEL-02 logical data model
 ├── docs/B15_Krishna_Pharma_PDM_v1.0.docx               # DEL-02 physical data model
 ├── docs/B15_Krishna_Pharma_ETL_TestReport_v1.0.xlsx   # DEL-05 RCT / RRC / DRC / CLC / STRAT / RI / SCD2
-├── docs/evidence/                   # DEL-06 B15_Krishna_Evidence_<CheckName>.png / .csv
+├── docs/evidence/                   # DEL-06 B15_Krishna_Evidence_<CheckName>.png snapshots
 ├── output/                          # rejected_records_<timestamp>.csv (only if rows are rejected)
 └── logs/                            # <script>_<YYYYMMDD_HHMMSS>.log
 ```

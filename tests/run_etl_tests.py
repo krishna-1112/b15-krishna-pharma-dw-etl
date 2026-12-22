@@ -1,8 +1,8 @@
 ###############################################################################
 # Script Name   : run_etl_tests.py
 # Objective     : Run the validation suite (D-1 to D-5, F-1 and F-2), compare
-#                 the actual rows with the expected rows, export the evidence
-#                 CSV files and write the test execution document.
+#                 the actual rows with the expected rows, draw the evidence
+#                 snapshots (PNG) and write the test execution document.
 # Created By    : Krishna
 # Created Date  : 21-12-2026
 # Modified Date : 22-12-2026
@@ -17,12 +17,11 @@
 Pseudocode:
 Step 1: Read config.ini and start the timestamped log file.
 Step 2: Run every check of the test files and compare actual with expected.
-Step 3: Export the evidence queries to CSV files.
+Step 3: Draw each evidence query result as a PNG snapshot.
 Step 4: Write the test execution document and print the execution summary.
 """
 
 import configparser
-import csv
 import glob
 import logging
 import os
@@ -30,6 +29,8 @@ import sys
 from datetime import datetime
 
 import mysql.connector
+from matplotlib.figure import Figure
+from matplotlib.patches import Rectangle
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
@@ -52,6 +53,9 @@ STATUS_FILL = {"PASS": PatternFill("solid", fgColor="C6EFCE"),
                "FAIL": PatternFill("solid", fgColor="FFC7CE"),
                "INFO": PatternFill("solid", fgColor="DDEBF7")}
 THIN = Side(style="thin", color="BFBFBF")
+
+SNAP_NAVY, SNAP_GRID, SNAP_MONO = "#1F3864", "#B7B7B7", "DejaVu Sans Mono"
+SNAP_GREEN, SNAP_GREY, SNAP_ORANGE = "#E2EFDA", "#EDEDED", "#FCE4D6"
 BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 
 
@@ -169,33 +173,100 @@ def step_2_run_tests(cursor, tests_dir, pattern, summary):
     return results
 
 
-# =============================================================================
-# STEP 3: EXPORT THE EVIDENCE
-# =============================================================================
-def step_3_export_evidence(cursor, evidence_file, evidence_dir, prefix, summary):
-    """Write each evidence query to <prefix><extract name>.csv and return the file names."""
-    log.info("step_3: Evidence export started")
-    os.makedirs(evidence_dir, exist_ok=True)
-    with open(evidence_file, encoding="utf-8") as f:
-        names = [line.split(":", 1)[1].strip() for line in f if line.startswith("-- extract:")]
-    queries = [s for s in read_sql_statements(evidence_file)
-               if not s.upper().startswith("USE ")]
-    if len(names) != len(queries):
-        raise ValueError(f"{os.path.basename(evidence_file)}: {len(names)} extract name(s) "
+def read_evidence_file(path):
+    """Return the extracts of the evidence file: [{name, title, notes, query}]."""
+    extracts = []
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            if line.startswith("-- extract:"):
+                extracts.append({"name": line.split(":", 1)[1].strip(), "title": "",
+                                 "notes": []})
+            elif line.startswith("-- title:") and extracts:
+                extracts[-1]["title"] = line.split(":", 1)[1].strip()
+            elif line.startswith("-- note:") and extracts:
+                extracts[-1]["notes"].append(line.split(":", 1)[1].strip())
+    queries = [q for q in read_sql_statements(path) if not q.upper().startswith("USE ")]
+    if len(extracts) != len(queries):
+        raise ValueError(f"{os.path.basename(path)}: {len(extracts)} extract name(s) "
                          f"but {len(queries)} quer(ies)")
+    for extract, query in zip(extracts, queries):
+        extract["query"] = query
+    return extracts
 
+
+def row_colour(headers, row):
+    """Snapshot row colour: orange = UNKNOWN member, green = current, grey = expired."""
+    values = dict(zip(headers, row))
+    if values.get("hcp_sk") == "-1":
+        return SNAP_ORANGE
+    if values.get("is_current") == "1":
+        return SNAP_GREEN
+    if values.get("is_current") == "0":
+        return SNAP_GREY
+    return "white"
+
+
+def draw_snapshot(path, extract, headers, rows, db_label):
+    """Draw the query, the result grid and the notes of one extract as a PNG."""
+    char_w, row_h, line_h = 0.083, 0.27, 0.19          # inches
+    widths = [max(len(v) for v in [h] + [r[i] for r in rows]) + 2
+              for i, h in enumerate(headers)]
+    sql_lines = extract["query"].splitlines()
+    width = max(sum(widths) * char_w, max(len(line) for line in sql_lines) * char_w * 1.05,
+                9.5) + 0.6
+    sql_h = len(sql_lines) * line_h + 0.2
+    height = (0.75 + sql_h + 0.35 + row_h * (len(rows) + 1) + 0.35
+              + len(extract["notes"]) * 0.24 + 0.35)
+    fig = Figure(figsize=(width, height), dpi=170)
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, width)
+    ax.set_ylim(height, 0)
+    ax.axis("off")
+
+    ax.text(0.3, 0.42, extract["title"] or extract["name"], fontsize=13, weight="bold",
+            color=SNAP_NAVY, va="center")
+    ax.text(width - 0.3, 0.42, db_label, fontsize=8.5, color="#555555", va="center", ha="right")
+    y = 0.75
+    ax.add_patch(Rectangle((0.3, y), width - 0.6, sql_h, fc="#F7F7F7", ec=SNAP_GRID, lw=0.8))
+    for i, line in enumerate(sql_lines):
+        ax.text(0.42, y + 0.2 + i * line_h, line, family=SNAP_MONO, fontsize=8, va="center")
+    y += sql_h + 0.35
+    ax.text(0.3, y - 0.12, f"Result: {len(rows)} row(s)", fontsize=8.5, color="#333333",
+            va="center")
+    for r, row in enumerate([headers] + rows):
+        x = 0.3
+        fill = SNAP_NAVY if r == 0 else row_colour(headers, row)
+        for c, value in enumerate(row):
+            ax.add_patch(Rectangle((x, y), widths[c] * char_w, row_h, fc=fill, ec=SNAP_GRID,
+                                   lw=0.6))
+            ax.text(x + 0.05, y + row_h / 2, value, family=SNAP_MONO, fontsize=8.5, va="center",
+                    color="white" if r == 0 else "#111111",
+                    weight="bold" if r == 0 else "normal")
+            x += widths[c] * char_w
+        y += row_h
+    y += 0.35
+    for note in extract["notes"]:
+        ax.text(0.3, y, note, fontsize=9, color="#222222", va="center")
+        y += 0.24
+    fig.savefig(path, facecolor="white")
+
+
+# =============================================================================
+# STEP 3: EXPORT THE EVIDENCE SNAPSHOTS
+# =============================================================================
+def step_3_export_evidence(cursor, evidence_file, evidence_dir, prefix, db_label, summary):
+    """Draw each evidence query as <prefix><extract name>.png and return the file names."""
+    log.info("step_3: Evidence snapshots started")
+    os.makedirs(evidence_dir, exist_ok=True)
     files = []
-    for name, query in zip(names, queries):
-        cursor.execute(query)
-        rows = cursor.fetchall()
-        path = os.path.join(evidence_dir, f"{prefix}{name}.csv")
-        with open(path, "w", newline="", encoding="utf-8") as f:
-            writer = csv.writer(f)
-            writer.writerow(cursor.column_names)
-            writer.writerows(rows)
+    for extract in read_evidence_file(evidence_file):
+        cursor.execute(extract["query"])
+        rows = [["NULL" if v is None else str(v) for v in row] for row in cursor.fetchall()]
+        path = os.path.join(evidence_dir, f"{prefix}{extract['name']}.png")
+        draw_snapshot(path, extract, list(cursor.column_names), rows, db_label)
         files.append((os.path.basename(path), len(rows)))
         summary["extracts"] += 1
-        log.info(f"    {prefix}{name}.csv: {len(rows)} row(s)")
+        log.info(f"    {os.path.basename(path)}: {len(rows)} row(s)")
     log.info("step_3 completed successfully")
     return files
 
@@ -276,24 +347,16 @@ def step_4_write_document(results, extracts, data_note, db, server_version, path
                  for i, r in enumerate(results, start=1)], [6, 26, 38, 110])
     sheet.freeze_panes = "A2"
 
-    # Sheet 4: evidence files and the screenshots that must be taken by hand
+    # Sheet 4: evidence snapshots and the terminal screenshots that must be taken by hand
     sheet = book.create_sheet("Evidence")
-    write_table(sheet, 1, ["CSV extract (docs/evidence)", "Rows"], extracts, [60, 60])
+    write_table(sheet, 1, ["Snapshot (docs/evidence)", "Rows"], extracts, [60, 60])
     screenshots = [
-        ("control_table before and after the Day 2 run",
-         "Extracts ControlTable_BeforeDay2 and ControlTable_Day2 of tests/evidence_queries.sql",
-         f"{prefix}ControlTable_Day2.png"),
-        ("Dim_HCP: expired and active rows of HCP-001 and HCP-003",
-         "Extract DimHCP_SCD2 of tests/evidence_queries.sql", f"{prefix}DimHCP_SCD2.png"),
-        ("Fact_Rx_Sales: RX-1001, RX-1009 and RX-1011 (RX-1011 = orphan, hcp_sk -1)",
-         "Extract FactRx_SCD2_Orphan of tests/evidence_queries.sql",
-         f"{prefix}FactRx_Orphan.png"),
         ("run_pipeline.py: terminal with the execution summary", "src/run_pipeline.py",
          f"{prefix}Pipeline_Run.png"),
         ("run_etl_tests.py: terminal with the PASS lines", "tests/run_etl_tests.py",
          f"{prefix}Tests_Run.png")]
     write_table(sheet, len(extracts) + 4,
-                ["Screenshot to take (not included yet)", "Run this", "Save it as"],
+                ["Terminal screenshot to take by hand", "Run this", "Save it as"],
                 screenshots, [60, 60, 45])
 
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -354,7 +417,9 @@ def main():
                                    sql_files["test_file_pattern"], summary)
         extracts = step_3_export_evidence(cursor, resolve(sql_files["evidence_file"]),
                                           resolve(paths["evidence_dir"]),
-                                          paths["evidence_prefix"], summary)
+                                          paths["evidence_prefix"],
+                                          f"MySQL {conn.server_info} | database: {db['database']}",
+                                          summary)
         step_4_write_document(results, extracts, config["source_files"]["data_note"], db,
                               conn.server_info, resolve(paths["test_document"]), log_file,
                               paths["evidence_prefix"])
