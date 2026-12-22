@@ -1,5 +1,5 @@
 -- =============================================================================
--- File          : 02_seed_data.sql
+-- File          : 02_seed_control_and_defaults.sql
 -- Objective     : Seed the UNKNOWN provider (hcp_sk = -1) and the starting
 --                 watermark of control_table.
 -- Created By    : Krishna

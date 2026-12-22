@@ -25,7 +25,22 @@ src_rx_sales.csv -----------> cleansing -> stg_rx_sales (key lookup) ----------^
 
 The full technical documentation is in `docs/Pharma_HCP_SCD2_ETL_Documentation.docx`.
 The star schema is drawn in `docs/star_schema_diagram.png`. Every column is mapped in
-`docs/STTM_Pharma_HCP.xlsx` (Dimension and Fact sheets).
+`docs/B15_Krishna_Pharma_STTM_v1.0.xlsx` (Dimension and Fact sheets).
+
+## Batch 15 deliverables
+
+Files are named as in *Batch 15 Case Study — Deliverable Naming Standards*
+(`B15_<FirstName>_Pharma_<DeliverableCode>_v<Major.Minor>.<ext>`).
+
+| Deliverable | File / location |
+|---|---|
+| DEL-01 STTM | `docs/B15_Krishna_Pharma_STTM_v1.0.xlsx` |
+| DEL-02 LDM & PDM | `docs/B15_Krishna_Pharma_LDM_v1.0.docx`, `docs/B15_Krishna_Pharma_PDM_v1.0.docx` |
+| DEL-03 Python codebase | `src/`: `db_connector.py`, `cleansing.py`, `etl_dim_hcp.py`, `etl_dim_product.py`, `etl_fact_sales.py`, `common.py`, `run_pipeline.py` |
+| DEL-04 SQL DDL & seed | `ddl/01_create_tables.sql`, `ddl/02_seed_control_and_defaults.sql` (run in this order) |
+| DEL-05 ETL testing | `docs/B15_Krishna_Pharma_ETL_TestReport_v1.0.xlsx`; queries in `tests/validation_dim_checks.sql`, `tests/validation_fact_checks.sql` |
+| DEL-06 Execution evidence | `docs/evidence/B15_Krishna_Evidence_<CheckName>.csv` (screenshots: same prefix, `.png`) |
+| DEL-07 GitHub repository | `b15-krishna-pharma-dw-etl` (private) |
 
 ## Project structure
 
@@ -38,16 +53,25 @@ pharma_hcp_scd2_etl/
 ├── config/config.example.ini        # placeholders
 ├── data/                            # the 4 official source files
 ├── ddl/01_create_tables.sql         # database, star schema, control_table, staging, audit
-├── ddl/02_seed_data.sql             # UNKNOWN provider (-1) and starting watermark
-├── src/pharma_hcp_scd2_load.py      # the ONE script: load, tests, evidence, test document
-├── tests/test_d1 ... test_f2 .sql   # queries and expected results, one file per test
+├── ddl/02_seed_control_and_defaults.sql  # UNKNOWN provider (-1) and starting watermark
+├── src/run_pipeline.py              # the script to run
+├── src/common.py                    # config, log file, CSV and SQL file helpers
+├── src/db_connector.py              # connection factory and pool
+├── src/cleansing.py                 # whitespace, casing, defaults, email, dates, money
+├── src/etl_dim_hcp.py               # watermark, deduplication, SCD Type 2
+├── src/etl_dim_product.py           # SCD Type 1
+├── src/etl_fact_sales.py            # key lookup and amounts
+├── tests/run_etl_tests.py           # runs the tests, writes the test document and evidence
+├── tests/validation_dim_checks.sql  # tests D-1 to D-5: queries and expected results
+├── tests/validation_fact_checks.sql # tests F-1 and F-2: queries and expected results
 ├── tests/evidence_queries.sql       # queries for the evidence files
-├── docs/STTM_Pharma_HCP.xlsx          # source-to-target mapping (Dimension + Fact)
-├── docs/LDM_PDM_Pharma_HCP.docx       # logical + physical data model diagrams (Word)
+├── docs/B15_Krishna_Pharma_STTM_v1.0.xlsx              # DEL-01 source-to-target mapping
+├── docs/B15_Krishna_Pharma_LDM_v1.0.docx               # DEL-02 logical data model
+├── docs/B15_Krishna_Pharma_PDM_v1.0.docx               # DEL-02 physical data model
 ├── docs/star_schema_diagram.png
-├── docs/ETL_Test_Execution_Document.xlsx
-├── docs/ETL_Testing_Pharma_HCP.xlsx   # RCT / RRC / DRC / CLC / STRAT / RI / SCD2 tests
-├── docs/evidence/                   # CSV extracts
+├── docs/B15_Krishna_Pharma_ETL_TestExecution_v1.0.xlsx # written by tests/run_etl_tests.py
+├── docs/B15_Krishna_Pharma_ETL_TestReport_v1.0.xlsx   # DEL-05 RCT / RRC / DRC / CLC / STRAT / RI / SCD2
+├── docs/evidence/                   # DEL-06 B15_Krishna_Evidence_<CheckName>.csv
 ├── output/                          # rejected_records_<timestamp>.csv (only if rows are rejected)
 └── logs/                            # <script>_<YYYYMMDD_HHMMSS>.log
 ```
@@ -62,11 +86,11 @@ You need MySQL 8.0.16 or later and Python 3.10.
 3. From the project folder:
 
 ```
-python3.10 src/pharma_hcp_scd2_load.py
+python3.10 src/run_pipeline.py
+python3.10 tests/run_etl_tests.py
 ```
 
-This one script loads the data and then runs the tests. It returns 0 on success and 1 on failure
-(also when a test fails). To use another config file, add
+Both scripts return 0 on success and 1 on failure. To use another config file, add
 `--config <path>` or set the environment variable `PHARMA_ETL_CONFIG`.
 
 ### Replacing the source files
@@ -75,7 +99,7 @@ This one script loads the data and then runs the tests. It returns 0 on success 
 2. Change `data_note` in `config/config.ini`. This text is printed in the test document.
 3. Remove the old data from MySQL: `DROP DATABASE pharma_hcp_dw;`. Otherwise the watermark
    of the old data hides the new rows.
-4. Run `src/pharma_hcp_scd2_load.py` again. It replaces the test document and the evidence files.
+4. Run both scripts again. They replace the test document and the evidence files.
 
 If an official file has other column names, the pipeline stops and names the missing columns.
 
@@ -90,10 +114,7 @@ If an official file has other column names, the pipeline stops and names the mis
 | 5 | Step 3 | Load Day 2 into Dim_HCP with SCD Type 2 and advance the watermark |
 | 6 | Step 4 | Load Dim_Product (SCD Type 1) |
 | 7 | Step 4 | Load Fact_Rx_Sales with the provider version valid on the sale date |
-| 8 | - | Count the rows and check the active versions |
-| 9 | - | Run the tests D-1 to F-2 (`tests/test_*.sql`) |
-| 10 | - | Export the evidence CSV files to `docs/evidence/` |
-| 11 | - | Write `docs/ETL_Test_Execution_Document.xlsx` and print the summary |
+| 8 | - | Count the rows, check the active versions and print the summary |
 
 ## Expected result
 
