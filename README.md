@@ -35,7 +35,7 @@ Files are named as in *Batch 15 Case Study — Deliverable Naming Standards*
 | Deliverable | File / location |
 |---|---|
 | DEL-01 STTM | `docs/B15_Krishna_Pharma_STTM_Dimension_v1.0.xlsx`, `docs/B15_Krishna_Pharma_STTM_Fact_v1.0.xlsx` |
-| DEL-02 LDM & PDM | Diagrams `docs/B15_Krishna_Pharma_LDM_v1.0.png`, `docs/B15_Krishna_Pharma_PDM_v1.0.png`; documents `docs/B15_Krishna_Pharma_LDM_v1.0.docx`, `docs/B15_Krishna_Pharma_PDM_v1.0.docx` |
+| DEL-02 LDM & PDM | Diagrams `docs/B15_Krishna_Pharma_LDM_v1.0.png`, `docs/B15_Krishna_Pharma_PDM_v1.0.png`, `docs/B15_Krishna_Pharma_StarSchema_v1.0.png`; documents `docs/B15_Krishna_Pharma_LDM_v1.0.docx`, `docs/B15_Krishna_Pharma_PDM_v1.0.docx` |
 | DEL-03 Python codebase | `src/`: `db_connector.py`, `cleansing.py`, `etl_dim_hcp.py`, `etl_fact_sales.py` |
 | DEL-04 SQL DDL & seed | `ddl/01_create_tables.sql`, `ddl/02_seed_control_and_defaults.sql` (run in this order) |
 | DEL-05 ETL testing | `docs/B15_Krishna_Pharma_ETL_TestReport_v1.0.xlsx`; queries in `tests/validation_dim_checks.sql`, `tests/validation_fact_checks.sql` |
@@ -67,6 +67,7 @@ pharma_hcp_scd2_etl/
 ├── docs/B15_Krishna_Pharma_STTM_Fact_v1.0.xlsx         # DEL-01 STTM: Fact_Rx_Sales
 ├── docs/B15_Krishna_Pharma_LDM_v1.0.png / .docx        # DEL-02 logical data model (diagram / document)
 ├── docs/B15_Krishna_Pharma_PDM_v1.0.png / .docx        # DEL-02 physical data model (diagram / document)
+├── docs/B15_Krishna_Pharma_StarSchema_v1.0.png         # DEL-02 star schema diagram
 ├── docs/B15_Krishna_Pharma_ETL_TestReport_v1.0.xlsx   # DEL-05 RCT / RRC / DRC / CLC / STRAT / RI / SCD2
 ├── docs/evidence/                   # DEL-06 B15_Krishna_Evidence_<CheckName>.png screenshots
 ├── output/                          # rejected_records_<timestamp>.csv (only if rows are rejected)
