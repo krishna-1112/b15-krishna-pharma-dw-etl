@@ -25,7 +25,7 @@ src_rx_sales.csv -----------> cleansing -> stg_rx_sales (key lookup) ----------^
 
 The data model is in `docs/B15_Krishna_Pharma_LDM_v1.0.docx` (logical) and
 `docs/B15_Krishna_Pharma_PDM_v1.0.docx` (physical). Every column is mapped in
-`docs/B15_Krishna_Pharma_STTM_v1.0.xlsx` (Dimension and Fact sheets).
+`docs/B15_Krishna_Pharma_STTM_Dimension_v1.0.xlsx` and `docs/B15_Krishna_Pharma_STTM_Fact_v1.0.xlsx`.
 
 ## Batch 15 deliverables
 
@@ -34,7 +34,7 @@ Files are named as in *Batch 15 Case Study — Deliverable Naming Standards*
 
 | Deliverable | File / location |
 |---|---|
-| DEL-01 STTM | `docs/B15_Krishna_Pharma_STTM_v1.0.xlsx` |
+| DEL-01 STTM | `docs/B15_Krishna_Pharma_STTM_Dimension_v1.0.xlsx`, `docs/B15_Krishna_Pharma_STTM_Fact_v1.0.xlsx` |
 | DEL-02 LDM & PDM | `docs/B15_Krishna_Pharma_LDM_v1.0.docx`, `docs/B15_Krishna_Pharma_PDM_v1.0.docx` |
 | DEL-03 Python codebase | `src/`: `db_connector.py`, `cleansing.py`, `etl_dim_hcp.py`, `etl_dim_product.py`, `etl_fact_sales.py`, `common.py`, `run_pipeline.py` |
 | DEL-04 SQL DDL & seed | `ddl/01_create_tables.sql`, `ddl/02_seed_control_and_defaults.sql` (run in this order) |
@@ -65,7 +65,8 @@ pharma_hcp_scd2_etl/
 ├── tests/validation_dim_checks.sql  # tests D-1 to D-5: queries and expected results
 ├── tests/validation_fact_checks.sql # tests F-1 and F-2: queries and expected results
 ├── tests/evidence_queries.sql       # queries for the evidence files
-├── docs/B15_Krishna_Pharma_STTM_v1.0.xlsx              # DEL-01 source-to-target mapping
+├── docs/B15_Krishna_Pharma_STTM_Dimension_v1.0.xlsx    # DEL-01 STTM: Dim_HCP, Dim_Product, control_table
+├── docs/B15_Krishna_Pharma_STTM_Fact_v1.0.xlsx         # DEL-01 STTM: Fact_Rx_Sales
 ├── docs/B15_Krishna_Pharma_LDM_v1.0.docx               # DEL-02 logical data model
 ├── docs/B15_Krishna_Pharma_PDM_v1.0.docx               # DEL-02 physical data model
 ├── docs/B15_Krishna_Pharma_ETL_TestReport_v1.0.xlsx   # DEL-05 RCT / RRC / DRC / CLC / STRAT / RI / SCD2
