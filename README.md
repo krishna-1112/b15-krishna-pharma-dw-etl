@@ -39,7 +39,7 @@ pharma_hcp_scd2_etl/
 ├── data/                            # the 4 official source files
 ├── ddl/01_create_tables.sql         # database, star schema, control_table, staging, audit
 ├── ddl/02_seed_data.sql             # UNKNOWN provider (-1) and starting watermark
-├── src/run_pipeline.py              # the ONE script: load, tests, evidence, test document
+├── src/pharma_hcp_scd2_load.py      # the ONE script: load, tests, evidence, test document
 ├── tests/test_d1 ... test_f2 .sql   # queries and expected results, one file per test
 ├── tests/evidence_queries.sql       # queries for the evidence files
 ├── docs/STTM_Pharma_HCP.xlsx          # source-to-target mapping (Dimension + Fact)
@@ -61,7 +61,7 @@ You need MySQL 8.0.16 or later and Python 3.10.
 3. From the project folder:
 
 ```
-python3.10 src/run_pipeline.py
+python3.10 src/pharma_hcp_scd2_load.py
 ```
 
 This one script loads the data and then runs the tests. It returns 0 on success and 1 on failure
@@ -74,7 +74,7 @@ This one script loads the data and then runs the tests. It returns 0 on success 
 2. Change `data_note` in `config/config.ini`. This text is printed in the test document.
 3. Remove the old data from MySQL: `DROP DATABASE pharma_hcp_dw;`. Otherwise the watermark
    of the old data hides the new rows.
-4. Run `src/run_pipeline.py` again. It replaces the test document and the evidence files.
+4. Run `src/pharma_hcp_scd2_load.py` again. It replaces the test document and the evidence files.
 
 If an official file has other column names, the pipeline stops and names the missing columns.
 

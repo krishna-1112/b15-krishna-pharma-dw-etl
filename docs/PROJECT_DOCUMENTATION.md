@@ -2,7 +2,7 @@
 
 **Case study:** Batch 15 — HCP Territory Realignment and Rx Revenue Attribution
 **Stack:** Python 3.10 · MySQL 8.0.16+ · pandas · mysql-connector-python · openpyxl
-**Script:** `src/run_pipeline.py` (one script: load, tests, evidence and test document)
+**Script:** `src/pharma_hcp_scd2_load.py` (one script: load, tests, evidence and test document)
 
 > The quick start is in [`README.md`](../README.md). This document explains how the pipeline
 > works, step by step and table by table, and the reasons for each design choice.
@@ -194,7 +194,7 @@ Data-quality cases in the official files:
 
 ## 5. Pipeline walkthrough
 
-`src/run_pipeline.py` runs eleven steps in order. Each step writes `step_N: … started` and
+`src/pharma_hcp_scd2_load.py` runs eleven steps in order. Each step writes `step_N: … started` and
 `step_N completed …` to the log.
 
 ```mermaid
@@ -214,7 +214,7 @@ flowchart TD
 
 | Step | Function | What happens | Commit |
 |---|---|---|---|
-| 1 | `step_1_load_config` | Reads `--config`, else `$PHARMA_ETL_CONFIG`, else `config/config.ini` (no `%` interpolation). Starts `logs/run_pipeline_<ts>.log` | — |
+| 1 | `step_1_load_config` | Reads `--config`, else `$PHARMA_ETL_CONFIG`, else `config/config.ini` (no `%` interpolation). Starts `logs/pharma_hcp_scd2_load_<ts>.log` | — |
 | 2 | `step_2_create_tables` | Separate connection **without a database**. Runs `01_create_tables.sql` and `02_seed_data.sql` statement by statement. Checks that `SELECT DATABASE()` matches `config.ini` | 1 commit |
 | 3 | `step_3_validate_files` | For each file: exists, not 0 bytes, all required columns present, at least one data row. Stops the run on the first failure | — |
 | 4 | `step_4_load_day1_baseline` | `process_hcp_batch("DAY1")` — see [§6](#6-scd-type-2-logic-in-detail) | 1 commit |
@@ -349,7 +349,7 @@ Result for the realigned providers:
 
 ## 7. Cleansing rules
 
-All rules are in the cleansing functions of `src/run_pipeline.py` (section `TEXT`, `DATES`, `NUMBERS`). The functions are pure: they do not use the database or the
+All rules are in the cleansing functions of `src/pharma_hcp_scd2_load.py` (section `TEXT`, `DATES`, `NUMBERS`). The functions are pure: they do not use the database or the
 log. A value that cannot be repaired raises `ValueError`; the caller rejects the row.
 
 **Missing values:** after trimming, `''`, `NULL`, `N/A`, `#N/A`, `NA`, `NONE` and `NAN`
@@ -550,7 +550,7 @@ Status                         : SUCCESS
 
 ## 12. Validation suite
 
-Steps 9 to 11 of `src/run_pipeline.py` open a **read-only** transaction, run every `tests/test_*.sql`,
+Steps 9 to 11 of `src/pharma_hcp_scd2_load.py` open a **read-only** transaction, run every `tests/test_*.sql`,
 export the evidence and writes `docs/ETL_Test_Execution_Document.xlsx`.
 
 ### 12.1 Test file format
@@ -612,7 +612,7 @@ names matches the number of queries.
 
 ## 13. Function reference
 
-Everything is in one script, `src/run_pipeline.py`. Its sections, from top to bottom:
+Everything is in one script, `src/pharma_hcp_scd2_load.py`. Its sections, from top to bottom:
 
 | Section | Key items |
 |---|---|
@@ -635,7 +635,7 @@ Everything is in one script, `src/run_pipeline.py`. Its sections, from top to bo
 ```bash
 cp config/config.example.ini config/config.ini   # then fill in [mysql]
 pip3.10 install -r requirements.txt
-python3.10 src/run_pipeline.py
+python3.10 src/pharma_hcp_scd2_load.py
 ```
 
 You can also give the config file with `--config path/to/file.ini` or `export PHARMA_ETL_CONFIG=…`.
@@ -656,7 +656,7 @@ read the **first** DAY1/DAY2 audit row.
 2. Update `data_note` in `config.ini`.
 3. `DROP DATABASE pharma_hcp_dw;` — otherwise the old watermark (2026-12-06) hides new rows
    with earlier dates.
-4. Run `src/run_pipeline.py` again.
+4. Run `src/pharma_hcp_scd2_load.py` again.
 
 Note: tests D-1 to F-2 contain expected values for the current official data (for example
 HCP-001/HCP-003, RX-1009, RX-1011, the counts 9/13/5/11). With other files, review the

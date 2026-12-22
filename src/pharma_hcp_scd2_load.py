@@ -1,5 +1,5 @@
 ###############################################################################
-# Script Name   : run_pipeline.py
+# Script Name   : pharma_hcp_scd2_load.py
 # Objective     : Run the whole HCP territory realignment pipeline in one
 #                 script: create the star schema, load Dim_HCP (incremental +
 #                 SCD Type 2), Dim_Product and Fact_Rx_Sales, then run the
@@ -13,7 +13,7 @@
 #                 from config/config.ini. Another config file can be given with
 #                 --config <path> or the environment variable PHARMA_ETL_CONFIG.
 #                 The DDL is in ddl/*.sql and the test queries in tests/*.sql.
-#                 Log -> logs/run_pipeline_<YYYYMMDD_HHMMSS>.log
+#                 Log -> logs/pharma_hcp_scd2_load_<YYYYMMDD_HHMMSS>.log
 ###############################################################################
 
 """
@@ -1317,8 +1317,10 @@ def step_11_write_document(results, extracts, data_note, db, server_version, pat
          "Query 04 of tests/evidence_queries.sql"),
         ("Fact_Rx_Sales: RX-1001, RX-1009 and RX-1011",
          "Query 05 of tests/evidence_queries.sql"),
-        ("run_pipeline.py: terminal with the load summary", "src/run_pipeline.py"),
-        ("run_pipeline.py: terminal with the test PASS lines", "src/run_pipeline.py")]
+        ("pharma_hcp_scd2_load.py: terminal with the load summary",
+         "src/pharma_hcp_scd2_load.py"),
+        ("pharma_hcp_scd2_load.py: terminal with the test PASS lines",
+         "src/pharma_hcp_scd2_load.py")]
     write_table(sheet, len(extracts) + 4,
                 ["Screenshot to take (not included yet)", "Run this, then paste below"],
                 screenshots, [60, 60])
@@ -1470,5 +1472,5 @@ if __name__ == "__main__":
 
 """
 Log File Name: logs/<Scriptname_Timestamp>.log
-Example      : logs/run_pipeline_20261222_163000.log
+Example      : logs/pharma_hcp_scd2_load_20261222_163000.log
 """
