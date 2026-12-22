@@ -35,7 +35,7 @@ Files are named as in *Batch 15 Case Study — Deliverable Naming Standards*
 | Deliverable | File / location |
 |---|---|
 | DEL-01 STTM | `docs/B15_Krishna_Pharma_STTM_Dimension_v1.0.xlsx`, `docs/B15_Krishna_Pharma_STTM_Fact_v1.0.xlsx` |
-| DEL-02 LDM & PDM | `docs/B15_Krishna_Pharma_LDM_v1.0.docx`, `docs/B15_Krishna_Pharma_PDM_v1.0.docx` |
+| DEL-02 LDM & PDM | Diagrams `docs/B15_Krishna_Pharma_LDM_v1.0.png`, `docs/B15_Krishna_Pharma_PDM_v1.0.png`; documents `docs/B15_Krishna_Pharma_LDM_v1.0.docx`, `docs/B15_Krishna_Pharma_PDM_v1.0.docx` |
 | DEL-03 Python codebase | `src/`: `db_connector.py`, `cleansing.py`, `etl_dim_hcp.py`, `etl_fact_sales.py` |
 | DEL-04 SQL DDL & seed | `ddl/01_create_tables.sql`, `ddl/02_seed_control_and_defaults.sql` (run in this order) |
 | DEL-05 ETL testing | `docs/B15_Krishna_Pharma_ETL_TestReport_v1.0.xlsx`; queries in `tests/validation_dim_checks.sql`, `tests/validation_fact_checks.sql` |
@@ -65,8 +65,8 @@ pharma_hcp_scd2_etl/
 ├── tests/evidence_screenshot_queries.sql # queries behind the screenshots in docs/evidence
 ├── docs/B15_Krishna_Pharma_STTM_Dimension_v1.0.xlsx    # DEL-01 STTM: Dim_HCP, Dim_Product, control_table
 ├── docs/B15_Krishna_Pharma_STTM_Fact_v1.0.xlsx         # DEL-01 STTM: Fact_Rx_Sales
-├── docs/B15_Krishna_Pharma_LDM_v1.0.docx               # DEL-02 logical data model
-├── docs/B15_Krishna_Pharma_PDM_v1.0.docx               # DEL-02 physical data model
+├── docs/B15_Krishna_Pharma_LDM_v1.0.png / .docx        # DEL-02 logical data model (diagram / document)
+├── docs/B15_Krishna_Pharma_PDM_v1.0.png / .docx        # DEL-02 physical data model (diagram / document)
 ├── docs/B15_Krishna_Pharma_ETL_TestReport_v1.0.xlsx   # DEL-05 RCT / RRC / DRC / CLC / STRAT / RI / SCD2
 ├── docs/evidence/                   # DEL-06 B15_Krishna_Evidence_<CheckName>.png screenshots
 ├── output/                          # rejected_records_<timestamp>.csv (only if rows are rejected)
@@ -124,9 +124,9 @@ If an official file has other column names, the pipeline stops and names the mis
 
 | Provider | Territory | Tier | Valid from | Valid to | Current |
 |---|---|---|---|---|---|
-| HCP-001 | SOUTH-T1 | Gold | 2026-12-01 08:00:00 | 2026-12-05 23:59:59 | No |
+| HCP-001 | SOUTH-T1 | Gold | 2026-12-01 09:00:00 | 2026-12-05 23:59:59 | No |
 | HCP-001 | SOUTH-T3 | Platinum | 2026-12-06 00:00:00 | 9999-12-31 23:59:59 | Yes |
-| HCP-003 | WEST-T1 | Silver | 2026-12-01 08:20:00 | 2026-12-05 23:59:59 | No |
+| HCP-003 | WEST-T1 | Silver | 2026-12-02 11:00:00 | 2026-12-05 23:59:59 | No |
 | HCP-003 | WEST-T2 | Silver | 2026-12-06 00:00:00 | 9999-12-31 23:59:59 | Yes |
 
 RX-1009 (6 December, HCP-001) uses the SOUTH-T3 version. RX-1011 (HCP-999) uses `hcp_sk = -1`.
